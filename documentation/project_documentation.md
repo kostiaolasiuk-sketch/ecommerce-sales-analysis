@@ -1,117 +1,161 @@
-# E-commerce Sales Analysis
+# Project Documentation — E-commerce Sales Analysis
 
-## 1. Project Overview
+## 1. Project Background
 
-This project focuses on analyzing e-commerce sales performance using SQL and business intelligence tools.
+This project focuses on analyzing sales data from a fictional e-commerce business using PostgreSQL and Looker Studio.
 
-The objective is to transform relational transactional data into meaningful business metrics and an interactive dashboard that supports sales performance monitoring.
+The project was designed to simulate a practical data analyst workflow, starting with data validation and relational data exploration, followed by business metric calculations and dashboard development.
 
-The project covers data quality assessment, relational data modeling, SQL-based analysis, data aggregation, and BI dashboard development.
+The primary objective is to transform raw transactional data into structured analytical information that can support sales performance monitoring and business decision-making.
 
-## 2. Business Objectives
+## 2. Business Problem
 
-The main objectives of the project are:
+The business requires a structured overview of its sales performance to better understand revenue trends, order activity and customer purchasing behavior.
 
-- Evaluate overall sales performance.
-- Monitor revenue and order trends over time.
-- Analyze average order value.
-- Identify top-performing products and customers.
-- Examine order status distribution and cancellation rate.
-- Prepare a structured dataset for BI reporting.
+The analysis aims to address the following questions:
 
-## 3. Tools and Technologies
+- How much revenue does the business generate?
+- How does sales performance change over time?
+- How many orders are placed and how many units are sold?
+- What is the average order value?
+- Which products and customers contribute most to revenue?
+- What proportion of orders are cancelled?
 
-| Tool | Purpose |
-|---|---|
-| PostgreSQL | Data storage, SQL querying and data transformation |
-| SQL | Data quality checks, modeling and business analysis |
-| Neon | Cloud-hosted PostgreSQL database |
-| Looker Studio | Interactive dashboard and data visualization |
-| GitHub | Project documentation and code version control |
+## 3. Dataset Description
 
-## 4. Data Model
+The dataset consists of three relational tables:
 
-The project uses three relational tables:
+### Customers
 
-### customers
-Contains customer information.
+Contains customer-level information.
 
-- customer_id
-- name
-- email
-- created_at
+- `customer_id` — unique customer identifier
+- `name` — customer name
+- `email` — customer email
+- `created_at` — customer registration date
 
-### orders
-Contains order information.
+### Orders
 
-- order_id
-- customer_id
-- order_date
-- status
+Contains order-level information.
 
-### order_items
-Contains product-level order information.
+- `order_id` — unique order identifier
+- `customer_id` — customer identifier
+- `order_date` — order date
+- `status` — order status
 
-- item_id
-- order_id
-- product_name
-- quantity
-- price
+### Order Items
+
+Contains product-level information associated with individual orders.
+
+- `item_id` — unique product line identifier
+- `order_id` — associated order identifier
+- `product_name` — product name
+- `quantity` — quantity purchased
+- `price` — unit price
+
+## 4. Data Quality Analysis
+
+Data quality validation was performed before conducting the business analysis.
+
+The checks included:
+
+- Identifying missing values.
+- Checking duplicate identifiers.
+- Validating primary key uniqueness.
+- Checking referential integrity between tables.
+- Reviewing date consistency.
+- Validating order statuses.
+- Identifying potentially invalid quantities and prices.
+
+The purpose of these checks was to identify data inconsistencies that could affect analytical results.
+
+## 5. Data Modeling
+
+The dataset follows a relational structure consisting of three tables.
 
 ### Relationships
 
-- One customer can have multiple orders.
-- One order can contain multiple product lines.
+- `customers.customer_id` → `orders.customer_id`
+- `orders.order_id` → `order_items.order_id`
 
-The analysis combines these tables using relational joins and aggregates data at different levels of granularity.
+The customer table represents the customer entity, the orders table represents transactional orders, and the order_items table provides product-level transaction details.
 
-## 5. Data Quality Analysis
+JOIN operations were used to combine data from these tables for analytical purposes.
 
-The data quality assessment includes:
+### Data Granularity
 
-- Table row count validation.
-- Missing value checks.
-- Duplicate email checks.
-- Primary key uniqueness checks.
-- Referential integrity checks.
-- Order status validation.
-- Date consistency checks.
-- Quantity and price validation.
+- Customers — one record per customer.
+- Orders — one record per order.
+- Order Items — one record per product line within an order.
 
-The purpose of this stage is to identify potential data inconsistencies before using the dataset for business analysis.
+Understanding data granularity is essential for avoiding duplicate counting and incorrect aggregation of revenue and order metrics.
 
 ## 6. Business Metrics
 
-The project calculates the following metrics:
+The following metrics were used to evaluate sales performance.
 
-| Metric | Definition |
-|---|---|
-| Total Revenue | Sum of quantity multiplied by price for paid and shipped orders |
-| Orders Count | Number of distinct paid and shipped orders |
-| Units Sold | Total quantity of products sold |
-| Average Order Value (AOV) | Revenue divided by the number of orders |
-| Cancellation Rate | Share of cancelled orders among all orders |
-| Revenue Change | Month-over-month revenue change |
-| Revenue by Product | Revenue generated by individual products |
-| Revenue by Customer | Sales value attributed to individual customers |
+### Total Revenue
 
-## 7. Sales Reporting Dataset
+Calculated as the sum of product line revenue:
 
-A SQL view named `v_monthly_sales` was created to aggregate sales data at monthly level.
+`quantity × price`
 
-The view contains:
+Revenue calculations exclude cancelled orders and include orders with statuses `paid` and `shipped`.
 
-- month
-- orders_count
-- units_sold
-- total_revenue
-- average_order_value
+### Orders Count
 
-This dataset serves as the data source for the Looker Studio dashboard.
+The number of distinct orders with statuses `paid` and `shipped`.
 
-## 8. Dashboard
+### Units Sold
 
-The interactive dashboard provides an overview of sales performance and includes:
+The total quantity of products sold across eligible orders.
+
+### Average Order Value (AOV)
+
+Calculated as total revenue divided by the number of eligible orders.
+
+`AOV = Total Revenue / Orders Count`
+
+### Cancellation Rate
+
+Calculated as the proportion of cancelled orders relative to the total number of orders.
+
+`Cancellation Rate = Cancelled Orders / Total Orders`
+
+## 7. SQL Analysis
+
+SQL was used to perform data validation, data exploration, aggregation and business metric calculations.
+
+The analytical work included:
+
+- Filtering transactional records.
+- Joining relational tables.
+- Aggregating sales data.
+- Analyzing customer purchasing activity.
+- Evaluating product-level revenue.
+- Calculating business KPIs.
+- Analyzing monthly performance.
+- Preparing a dataset for BI visualization.
+
+## 8. BI Data Preparation
+
+A PostgreSQL View named `v_monthly_sales` was created to aggregate sales performance at monthly level.
+
+The view contains the following metrics:
+
+- `month`
+- `orders_count`
+- `units_sold`
+- `total_revenue`
+- `average_order_value`
+
+The View was designed to provide a structured dataset for reporting and dashboard development.
+
+## 9. Dashboard Development
+
+The dashboard was developed using Looker Studio and connected to the PostgreSQL data source hosted in Neon.
+
+The dashboard includes:
 
 - Total Revenue
 - Orders Count
@@ -122,26 +166,21 @@ The interactive dashboard provides an overview of sales performance and includes
 - Monthly AOV Trend
 - Date Range Control
 
-The dashboard allows users to explore sales performance over different time periods.
+The dashboard enables users to monitor sales performance across different reporting periods.
 
-## 9. Project Workflow
+## 10. Project Limitations
 
-1. Data quality assessment.
-2. Relational data model analysis.
-3. SQL business metrics calculation.
-4. Monthly sales data aggregation.
-5. SQL View creation.
-6. Cloud database integration.
-7. Looker Studio dashboard development.
+- The dataset is synthetic.
+- Product categories are not available.
+- Returns and refunds are not included.
+- Additional operational costs are not available.
+- Marketing attribution data is not available.
+- The analysis does not include profit margin calculations.
 
-## 10. Limitations
+These limitations restrict the analysis to sales performance rather than full profitability or marketing performance evaluation.
 
-- The dataset is synthetic and designed for portfolio demonstration purposes.
-- Product categories are not available in the dataset.
-- Returns and refunds are not represented.
-- Revenue represents the value of product lines in paid and shipped orders and does not account for refunds, returns or additional costs.
-- The analysis does not include marketing, shipping cost or profitability data.
+## 11. Conclusion
 
-## 11. Key Takeaways
+This project demonstrates an end-to-end analytical workflow involving data quality validation, relational data analysis, SQL business metric calculations, BI data preparation and dashboard development.
 
-The project demonstrates the ability to work with relational databases, validate data quality, write analytical SQL queries, calculate business KPIs, prepare data for BI reporting, and build an interactive sales dashboard.
+The project combines SQL and business-oriented analysis to transform transactional data into a structured reporting solution.
